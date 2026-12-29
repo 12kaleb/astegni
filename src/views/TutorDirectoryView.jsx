@@ -4,7 +4,7 @@ import React, { useState,useEffect } from 'react';
 import { Search, Filter, SlidersHorizontal, MapPin, Star, CheckCircle, Shield } from 'lucide-react';
 import TutorCard from '../components/TutorCard';
 
-export default function TutorDirectoryView({ onSelectTutor, currency ,initialSearchTerm}) {
+export default function TutorDirectoryView({ onSelectTutor, initialSearchTerm }) {
   const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
   const [selectedSubject, setSelectedSubject] = useState('All');
   const [maxPrice, setMaxPrice] = useState(600);
@@ -179,7 +179,6 @@ useEffect(() => {
               tutor={tutor}
               onSelectTutor={onSelectTutor}
               dark={false}
-              currency={currency}
             />
           ))}
         </div>

@@ -1,9 +1,14 @@
 'use client';
 
 import React, { useState,useEffect } from 'react';
-import { Bell, ArrowRight, Star, Video, CheckCircle2, ChevronRight } from 'lucide-react';
+import { Bell, ArrowRight } from 'lucide-react';
 
-export default function StudentDashboard({ user,onFindTutor, onJoinLesson }) {
+export default function StudentDashboard({
+  user,
+  onFindTutor,
+  onJoinLesson,
+  onOpenClassroom = () => {},
+}) {
   const [selectedProgressWeek, setSelectedProgressWeek] = useState('W5');
   const [nextLesson, setNextLesson] = useState(null);
 const [lessonLoading, setLessonLoading] = useState(true);
@@ -59,7 +64,10 @@ useEffect(() => {
   
     async function loadAssignments() {
       try {
-        const response = await fetch('/api/students/assignments', {
+        const query = user?.name
+          ? `?studentName=${encodeURIComponent(user.name)}`
+          : '';
+        const response = await fetch(`/api/students/assignments${query}`, {
           cache: 'no-store',
         });
         const result = await response.json();
@@ -81,7 +89,7 @@ useEffect(() => {
     return () => {
       isActive = false;
     };
-  }, []);
+  }, [user?.name]);
 
   useEffect(() => {
     let isActive = true;
@@ -153,10 +161,18 @@ useEffect(() => {
           </div>
         </div>
 
-        <div>
+        <div className="flex items-center gap-3">
           <button
+            type="button"
+            onClick={() => onOpenClassroom('chat')}
+            className="bg-[#0A1428] hover:bg-[#1E293B] text-white px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap shrink-0"
+          >
+            Open classroom
+          </button>
+          <button
+            type="button"
             onClick={onFindTutor}
-            className="bg-[#E85D4E] hover:bg-[#D54A3B] text-white px-6 py-2.5 rounded-full font-medium text-sm transition-all shadow-sm hover:shadow active:scale-95"
+            className="bg-white hover:bg-[#FAF7F2] text-[#0A1428] border border-[#DDD6CB] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap shrink-0"
           >
             Find a tutor
           </button>
@@ -266,7 +282,11 @@ useEffect(() => {
                   <h3 className="font-serif text-xl text-[#182238] font-normal">
                     Assignments
                   </h3>
-                  <button className="text-xs font-semibold text-[#E85D4E] hover:underline flex items-center gap-0.5">
+                  <button
+                    type="button"
+                    onClick={() => onOpenClassroom('assignments')}
+                    className="text-xs font-semibold text-[#E85D4E] hover:underline flex items-center gap-0.5"
+                  >
                     See all <ArrowRight className="w-3 h-3 ml-0.5" />
                   </button>
                 </div>
@@ -309,8 +329,12 @@ useEffect(() => {
               <h3 className="font-serif text-xl text-[#182238] font-normal">
                 Current subjects
               </h3>
-              <button className="text-xs font-semibold text-[#E85D4E] hover:underline flex items-center gap-0.5">
-                All subjects <ArrowRight className="w-3 h-3 ml-0.5" />
+              <button
+                type="button"
+                onClick={() => onOpenClassroom('materials')}
+                className="text-xs font-semibold text-[#E85D4E] hover:underline flex items-center gap-0.5"
+              >
+                Study materials <ArrowRight className="w-3 h-3 ml-0.5" />
               </button>
             </div>
 

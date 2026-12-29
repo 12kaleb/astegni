@@ -4,7 +4,7 @@ import React, { useState ,useEffect} from 'react';
 import { Search, Sparkles, Star, CheckCircle, ShieldCheck, ArrowRight, BookOpen, GraduationCap, ChevronDown, ChevronUp, Users, Award, Zap, Heart, Check } from 'lucide-react';
 import TutorCard from '../components/TutorCard';
 
-export default function HomeView({ setActiveTab, onSelectTutor, onOpenAuth, currency,onSearchTutors }) {
+export default function HomeView({ setActiveTab, onSelectTutor, onOpenAuth, onSearchTutors }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSubjectFilter, setSelectedSubjectFilter] = useState('All');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
@@ -53,7 +53,7 @@ useEffect(() => {
     },
     {
       q: 'What is the cost of hiring a tutor on Astegni?',
-      a: 'Tutor rates start from 350 ETB to 600 ETB per hour ($15 to $35 USD/hr) depending on tutor experience and subject complexity. We offer flexible pay-as-you-go sessions as well as discounted monthly packages.'
+      a: 'Tutor rates start from 350 ETB to 600 ETB per hour depending on tutor experience and subject complexity. We offer flexible pay-as-you-go sessions as well as discounted monthly packages.'
     },
     {
       q: 'Can we schedule in-person home visits in Addis Ababa?',
@@ -252,7 +252,7 @@ useEffect(() => {
                 Your first hello to a tutor who truly gets them.
               </h2>
               <p className="text-sm text-[#64748B] leading-relaxed">
-                We believe standard classrooms don't fit every learning pace. Astegni pairs your child with patient, inspiring tutors who turn frustrating homework sessions into confident breakthroughs.
+                We believe standard classrooms don&apos;t fit every learning pace. Astegni pairs your child with patient, inspiring tutors who turn frustrating homework sessions into confident breakthroughs.
               </p>
 
               <div className="space-y-4 pt-2">
@@ -331,7 +331,6 @@ useEffect(() => {
       tutor={tutor}
       onSelectTutor={onSelectTutor}
       dark={true}
-      currency={currency}
     />
   ))
 ) : (
@@ -400,7 +399,7 @@ useEffect(() => {
                 <p className="text-xs text-[#64748B]">Ideal for quick homework assistance & exam review.</p>
                 <div className="pt-2">
                   <span className="text-3xl font-extrabold text-[#E05A47]">
-                    {currency === 'USD' ? '$12' : '350 ETB'}
+                    350 ETB
                   </span>
                   <span className="text-xs text-[#64748B]"> / hour</span>
                 </div>
@@ -432,7 +431,7 @@ useEffect(() => {
                 <p className="text-xs text-[#94A3B8]">Consistent 3x weekly sessions for top academic improvement.</p>
                 <div className="pt-2">
                   <span className="text-3xl font-extrabold text-[#E05A47]">
-                    {currency === 'USD' ? '$110' : '3,600 ETB'}
+                    3,600 ETB
                   </span>
                   <span className="text-xs text-[#94A3B8]"> / month</span>
                 </div>
@@ -460,7 +459,7 @@ useEffect(() => {
                 <p className="text-xs text-[#64748B]">Complete exam prep package leading up to national exams.</p>
                 <div className="pt-2">
                   <span className="text-3xl font-extrabold text-[#E05A47]">
-                    {currency === 'USD' ? '$220' : '6,800 ETB'}
+                    6,800 ETB
                   </span>
                   <span className="text-xs text-[#64748B]"> / full prep</span>
                 </div>
@@ -526,7 +525,7 @@ useEffect(() => {
         <div className="bg-gradient-to-r from-[#E05A47] to-[#FF5A36] text-white p-10 md:p-14 rounded-3xl shadow-xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="space-y-3 max-w-xl text-center md:text-left relative z-10">
             <h2 className="text-3xl md:text-4xl font-extrabold text-white leading-tight">
-              Let's find the tutor who changes their story.
+              Let&apos;s find the tutor who changes their story.
             </h2>
             <p className="text-sm text-white/90">
               Book a free 30-minute trial session today. No commitments.

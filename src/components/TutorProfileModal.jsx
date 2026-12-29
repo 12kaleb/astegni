@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { X, Star, CheckCircle, Calendar, Clock, BookOpen, MapPin, Award, Video, ShieldCheck, Check } from 'lucide-react';
 
-export default function TutorProfileModal({ tutor, onClose, currency = 'ETB' }) {
+export default function TutorProfileModal({ tutor, onClose }) {
   const [selectedSlot, setSelectedSlot] = useState(tutor?.availableSlots?.[0] || '');
   const [selectedSubject, setSelectedSubject] = useState(tutor?.subjects?.[0] || '');
   const [sessionType, setSessionType] = useState('Online Video Class');
@@ -11,7 +11,7 @@ export default function TutorProfileModal({ tutor, onClose, currency = 'ETB' }) 
 
   if (!tutor) return null;
 
-  const displayRate = currency === 'USD' ? `$${tutor.hourlyRateUSD}` : `${tutor.hourlyRateETB} ETB`;
+  const displayRate = `${Number(tutor.hourlyRateETB || 0).toLocaleString()} ETB`;
 
   const handleConfirmBooking = (e) => {
     e.preventDefault();
@@ -19,11 +19,17 @@ export default function TutorProfileModal({ tutor, onClose, currency = 'ETB' }) 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn"
+    >
       <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#E8E2D8] relative">
         
         {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
           className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-[#FAF7F2] hover:bg-[#F3ECE0] text-[#0A1428] flex items-center justify-center transition-colors border border-[#E8E2D8]"
         >
@@ -38,9 +44,9 @@ export default function TutorProfileModal({ tutor, onClose, currency = 'ETB' }) 
             </div>
             <div>
               <span className="badge badge-green mb-2">Free Trial Confirmed</span>
-              <h2 className="text-2xl font-extrabold text-[#0A1428]">You're all set with {tutor.name}!</h2>
+              <h2 className="text-2xl font-extrabold text-[#0A1428]">You&apos;re all set with {tutor.name}!</h2>
               <p className="text-sm text-gray-600 mt-2 max-w-md mx-auto">
-                We've reserved your trial session for <strong className="text-[#E05A47]">{selectedSubject}</strong> on <strong className="text-[#0A1428]">{selectedSlot}</strong> ({sessionType}).
+                We&apos;ve reserved your trial session for <strong className="text-[#E05A47]">{selectedSubject}</strong> on <strong className="text-[#0A1428]">{selectedSlot}</strong> ({sessionType}).
               </p>
             </div>
 
@@ -156,7 +162,7 @@ export default function TutorProfileModal({ tutor, onClose, currency = 'ETB' }) 
                   <div className="space-y-2 relative z-10">
                     <span className="badge badge-coral text-[10px]">Interactive Demo</span>
                     <h4 className="text-sm font-bold">Watch Intro Video</h4>
-                    <p className="text-[11px] text-[#94A3B8]">See {tutor.name}'s teaching style & methodology.</p>
+                    <p className="text-[11px] text-[#94A3B8]">See {tutor.name}&apos;s teaching style & methodology.</p>
                   </div>
 
                   <button className="mt-4 py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center justify-center gap-2 backdrop-blur-sm transition-colors border border-white/20">

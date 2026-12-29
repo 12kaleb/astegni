@@ -8,12 +8,13 @@ import HomeView from '../views/HomeView';
 import TutorDirectoryView from '../views/TutorDirectoryView';
 import AboutView from '../views/AboutView';
 import DashboardView from '../views/DashboardView';
+import ClassroomView from '../views/ClassroomView';
 import TutorProfileModal from '../components/TutorProfileModal';
 import AuthModal from '../components/AuthModal';
 
 export default function Page() {
   const [activeTab, setActiveTab] = useState('home');
-  const [currency, setCurrency] = useState('ETB'); // 'ETB' or 'USD'
+  const [classroomInitialSection, setClassroomInitialSection] = useState('chat');
   const [directorySearchTerm, setDirectorySearchTerm] = useState('');
   // Modals
   const [selectedTutor, setSelectedTutor] = useState(null);
@@ -21,17 +22,34 @@ export default function Page() {
   const [user, setUser] = useState(null);
   const [authNotice, setAuthNotice] = useState('');
 
+  // Restore user session from localStorage on initial mount
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const saved = localStorage.getItem('astegni_user');
+        if (saved) {
+          setUser(JSON.parse(saved));
+          setActiveTab('dashboard');
+        }
+      } catch {}
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const handleOpenAuth = (mode = 'signin') => {
     setAuthModalMode(mode);
   };
 
   const handleSignOut = async () => {
-    const supabase = createClient();
-    const { error } = await supabase.auth.signOut();
-  
-    if (error) {
-      console.error('Sign out failed:', error.message);
-      return;
+    try {
+      const supabase = createClient();
+      await supabase.auth.signOut();
+    } catch {}
+
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem('astegni_user');
+      } catch {}
     }
   
     setUser(null);
@@ -39,16 +57,26 @@ export default function Page() {
   };
 
   const handleNavigate = (tab) => {
-    if (tab === 'dashboard' && !user) {
+    if ((tab === 'dashboard' || tab === 'classroom') && !user) {
       setAuthModalMode('signin');
       return;
     }
-  
+
+    if (user && (tab === 'home' || tab === 'about')) {
+      setActiveTab('dashboard');
+      return;
+    }
+
     setActiveTab(tab);
   };
 
   const handleLoginSuccess = (userData) => {
     setUser(userData);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('astegni_user', JSON.stringify(userData));
+      } catch {}
+    }
     setActiveTab('dashboard');
   };
 
@@ -84,7 +112,10 @@ export default function Page() {
       const requestId = ++latestRequest;
   
       if (!session?.user) {
-        setUser(null);
+        const saved = typeof window !== 'undefined' ? localStorage.getItem('astegni_user') : null;
+        if (!saved) {
+          setUser(null);
+        }
         return;
       }
   
@@ -105,6 +136,9 @@ export default function Page() {
             name: profile.name,
             role: roleNames[profile.role] || 'student',
           });
+          setActiveTab((current) =>
+            current === 'home' || current === 'about' ? 'dashboard' : current
+          );
         }
       } catch {
         if (isMounted && requestId === latestRequest) setUser(null);
@@ -135,8 +169,6 @@ export default function Page() {
         setActiveTab={handleNavigate}
         onOpenAuth={handleOpenAuth}
         onSignOut={handleSignOut}
-        currency={currency}
-        setCurrency={setCurrency}
         user={user}
       />
 
@@ -151,73 +183,99 @@ export default function Page() {
 
       {/* Main View Router */}
       <main className="flex-1">
-        {activeTab === 'home' && (
+        {!user && activeTab === 'home' && (
           <HomeView
-            setActiveTab={setActiveTab}
+            setActiveTab={handleNavigate}
             onSelectTutor={(tutor) => setSelectedTutor(tutor)}
             onOpenAuth={handleOpenAuth}
-            currency={currency}
             onSearchTutors={(query) => {
               setDirectorySearchTerm(query);
               setActiveTab('tutors');
-           }}
+            }}
           />
         )}
 
-        {activeTab === 'tutors' && (
+        {activeTab === 'tutors' && (!user || user.role === 'student') && (
           <TutorDirectoryView
             onSelectTutor={(tutor) => setSelectedTutor(tutor)}
-            currency={currency}
             initialSearchTerm={directorySearchTerm}
           />
         )}
 
-        {activeTab === 'about' && (
+        {!user && activeTab === 'about' && (
           <AboutView
-            setActiveTab={setActiveTab}
+            setActiveTab={handleNavigate}
             onOpenAuth={handleOpenAuth}
           />
         )}
 
-{activeTab === 'dashboard' && (
-  user ? (
-    <DashboardView
-      user={user}
-      currency={currency}
-      onFindTutor={() => setActiveTab('tutors')}
-      onJoinLesson={(lesson) =>
-        window.open(lesson.meetingUrl, '_blank', 'noopener,noreferrer')
-      }
-    />
-  ) : (
-    <div className="max-w-xl mx-auto my-16 p-8 text-center bg-white rounded-2xl border border-[#E8E2D8]">
-      <h2 className="text-xl font-bold text-[#0A1428]">
-        Sign in to view your dashboard
-      </h2>
-      <button
-        onClick={() => handleOpenAuth('signin')}
-        className="btn btn-primary mt-5 px-6 py-3 rounded-xl font-bold"
-      >
-        Sign In
-      </button>
-    </div>
-  )
-)}
+        {activeTab === 'classroom' && (
+          user ? (
+            <ClassroomView
+              key={classroomInitialSection}
+              user={user}
+              initialSection={classroomInitialSection}
+            />
+          ) : (
+            <div className="max-w-xl mx-auto my-16 p-8 text-center bg-white rounded-2xl border border-[#E8E2D8]">
+              <h2 className="text-xl font-bold text-[#0A1428]">
+                Sign in to enter your classroom
+              </h2>
+              <button
+                type="button"
+                onClick={() => handleOpenAuth('signin')}
+                className="btn btn-primary mt-5 px-6 py-3 rounded-xl font-bold"
+              >
+                Sign In
+              </button>
+            </div>
+          )
+        )}
+
+        {activeTab === 'dashboard' && (
+          user ? (
+            <DashboardView
+              user={user}
+              onFindTutor={() => setActiveTab('tutors')}
+              onJoinLesson={(lesson) =>
+                window.open(lesson.meetingUrl, '_blank', 'noopener,noreferrer')
+              }
+              onOpenClassroom={(section = 'assignments') => {
+                setClassroomInitialSection(section);
+                setActiveTab('classroom');
+              }}
+            />
+          ) : (
+            <div className="max-w-xl mx-auto my-16 p-8 text-center bg-white rounded-2xl border border-[#E8E2D8]">
+              <h2 className="text-xl font-bold text-[#0A1428]">
+                Sign in to view your dashboard
+              </h2>
+              <button
+                type="button"
+                onClick={() => handleOpenAuth('signin')}
+                className="btn btn-primary mt-5 px-6 py-3 rounded-xl font-bold"
+              >
+                Sign In
+              </button>
+            </div>
+          )
+        )}
       </main>
 
 
-      {/* Global Footer */}
-      <Footer
-        setActiveTab={setActiveTab}
-        onOpenAuth={handleOpenAuth}
-      />
+      {/* Public Footer — hidden inside signed-in workspace */}
+      {!user && (
+        <Footer
+          setActiveTab={handleNavigate}
+          onOpenAuth={handleOpenAuth}
+        />
+      )}
 
       {/* Tutor Profile & Booking Modal */}
       {selectedTutor && (
         <TutorProfileModal
           tutor={selectedTutor}
           onClose={() => setSelectedTutor(null)}
-          currency={currency}
         />
       )}
 

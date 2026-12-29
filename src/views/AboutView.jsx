@@ -58,7 +58,7 @@ export default function AboutView({ setActiveTab, onOpenAuth }) {
               </h2>
 
               <p className="text-sm text-[#64748B] leading-relaxed">
-                Standard classroom sizes often make it difficult for teachers to cater to every student's unique learning pace. Grade 8 Ministry exams and Grade 12 National Matric exams carry high stakes for university placement and career trajectory.
+                Standard classroom sizes often make it difficult for teachers to cater to every student&apos;s unique learning pace. Grade 8 Ministry exams and Grade 12 National Matric exams carry high stakes for university placement and career trajectory.
               </p>
 
               <p className="text-sm text-[#64748B] leading-relaxed">
@@ -117,7 +117,7 @@ export default function AboutView({ setActiveTab, onOpenAuth }) {
               </div>
               <h3 className="font-extrabold text-xl text-[#0A1428]">Parent Progress Transparency</h3>
               <p className="text-xs text-[#64748B] leading-relaxed">
-                Receive weekly progress reports, track completed study hours, and communicate directly with your child's tutor through our dashboard portal.
+                Receive weekly progress reports, track completed study hours, and communicate directly with your child&apos;s tutor through our dashboard portal.
               </p>
             </div>
 
@@ -182,7 +182,7 @@ export default function AboutView({ setActiveTab, onOpenAuth }) {
       <section className="container">
         <div className="bg-gradient-to-r from-[#E05A47] to-[#FF5A36] text-white p-10 md:p-14 rounded-3xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
           <div className="space-y-2 max-w-lg">
-            <h2 className="text-3xl font-extrabold text-white">Ready to boost your child's grades?</h2>
+            <h2 className="text-3xl font-extrabold text-white">Ready to boost your child&apos;s grades?</h2>
             <p className="text-xs text-white/90">Book a free 30-minute diagnostic session with an Astegni tutor today.</p>
           </div>
 

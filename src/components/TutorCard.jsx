@@ -3,8 +3,8 @@
 import React from 'react';
 import { Star, CheckCircle, Shield, MapPin, BookOpen, Clock, Calendar } from 'lucide-react';
 
-export default function TutorCard({ tutor, onSelectTutor, dark = false, currency = 'ETB' }) {
-  const displayRate = currency === 'USD' ? `$${tutor.hourlyRateUSD}` : `${tutor.hourlyRateETB} ETB`;
+export default function TutorCard({ tutor, onSelectTutor, dark = false }) {
+  const displayRate = `${Number(tutor.hourlyRateETB || 0).toLocaleString()} ETB`;
 
   return (
     <div 
@@ -95,7 +95,7 @@ export default function TutorCard({ tutor, onSelectTutor, dark = false, currency
 
         {/* Short Bio */}
         <p className={`text-xs leading-relaxed line-clamp-2 ${dark ? 'text-[#94A3B8]' : 'text-[#64748B]'}`}>
-          "{tutor.bio}"
+          &ldquo;{tutor.bio}&rdquo;
         </p>
 
       </div>

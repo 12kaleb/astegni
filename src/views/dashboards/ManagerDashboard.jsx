@@ -72,7 +72,7 @@ export default function ManagerDashboard() {
     },
     {
       title: 'Expense report · Marcus Lee',
-      detail: '$1,284.60',
+      detail: '1,284.60 ETB',
       badge: 'Expense',
       badgeColor: 'bg-[#FEF7E0] text-[#B06000]',
     },

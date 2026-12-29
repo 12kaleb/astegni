@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState ,useEffect} from 'react';
-import { ArrowRight, CheckCircle2, Circle, Clock, MessageSquare, Plus, ChevronRight } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Circle } from 'lucide-react';
 
-export default function TutorDashboard({ currency = 'ETB' ,user }) {
+export default function TutorDashboard({ user, onOpenClassroom = () => {} }) {
+  const [showProfileEditor, setShowProfileEditor] = useState(false);
 
   const [profile, setProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
@@ -180,103 +181,103 @@ const saveProfile = async (event) => {
   return (
     <div className="space-y-8 animate-fadeIn max-w-[1240px] mx-auto">
       {/* Top Greeting Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E6E0D6]">
         <div>
           <h1 className="font-serif text-3xl sm:text-4xl text-[#182238] font-normal tracking-tight">
-          Welcome back, {user?.name?.split(/\s+/)[0] || 'Tutor'}.
+            Welcome back, {user?.name?.split(/\s+/)[0] || 'Tutor'}.
           </h1>
-
-
-          <div className="mt-3 rounded-xl border border-[#EAE6DF] bg-white p-4">
-  {profileLoading ? (
-    <p>Loading your tutor profile…</p>
-  ) : profileError ? (
-    <p className="text-red-600">{profileError}</p>
-  ) : (
-    <>
-      <p className="font-semibold">
-        {profile.title || 'Tutor title not set'}
-      </p>
-      <p className="text-slate-500">
-        {profile.location || 'Location not set'}
-      </p>
-      <p className="mt-1 text-xs">
-        {profile.isVerified ? 'Verified tutor' : 'Pending verification'}
-      </p>
-
-      <form onSubmit={saveProfile} className="mt-4 space-y-3">
-        <h2 className="font-semibold">Edit tutor profile</h2>
-
-        <input
-          value={profileForm.title}
-          onChange={(event) =>
-            setProfileForm({ ...profileForm, title: event.target.value })
-          }
-          maxLength={120}
-          placeholder="Tutor title"
-          className="w-full rounded-lg border border-slate-300 p-2 text-sm"
-        />
-
-        <input
-          value={profileForm.location}
-          onChange={(event) =>
-            setProfileForm({ ...profileForm, location: event.target.value })
-          }
-          maxLength={120}
-          placeholder="Location"
-          className="w-full rounded-lg border border-slate-300 p-2 text-sm"
-        />
-
-        <textarea
-          value={profileForm.bio}
-          onChange={(event) =>
-            setProfileForm({ ...profileForm, bio: event.target.value })
-          }
-          maxLength={3000}
-          placeholder="Short introduction"
-          rows={4}
-          className="w-full rounded-lg border border-slate-300 p-2 text-sm"
-        />
-
-        <input
-          value={profileForm.subjects}
-          onChange={(event) =>
-            setProfileForm({ ...profileForm, subjects: event.target.value })
-          }
-          placeholder="Subjects, separated by commas"
-          className="w-full rounded-lg border border-slate-300 p-2 text-sm"
-        />
-
-        <button
-          type="submit"
-          disabled={isSavingProfile}
-          className="btn btn-primary rounded-lg px-4 py-2 text-sm font-bold"
-        >
-          {isSavingProfile ? 'Saving…' : 'Save profile'}
-        </button>
-
-        {profileSaveMessage && (
-          <p role="status" className="text-sm text-slate-600">
-            {profileSaveMessage}
-          </p>
-        )}
-        </form>
-          </>
-         )}
-          </div>
-
-
-          <p className="text-sm text-slate-500 mt-1">
-            You have three lessons and two prep tasks today.
+          <p className="text-sm text-slate-500 mt-1.5">
+            {profileLoading
+              ? 'Loading your profile…'
+              : profileError
+                ? profileError
+                : `${profile?.title || 'Astegni Tutor'} · ${profile?.location || 'Addis Ababa'} · ${
+                    profile?.isVerified ? 'Verified' : 'Pending verification'
+                  }`}
           </p>
         </div>
 
-        <div>
-          <button className="bg-[#E85D4E] hover:bg-[#D54A3B] text-white px-6 py-2.5 rounded-full font-medium text-sm transition-all shadow-sm hover:shadow active:scale-95">
-            Add availability
+        <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowProfileEditor((prev) => !prev)}
+            className="bg-white hover:bg-[#FAF7F2] text-[#0A1428] border border-[#DDD6CB] px-4 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap shrink-0"
+          >
+            {showProfileEditor ? 'Close profile' : 'Edit profile'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenClassroom('chat')}
+            className="bg-[#0A1428] hover:bg-[#1E293B] text-white px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap shrink-0"
+          >
+            Open classrooms
           </button>
         </div>
       </div>
+
+      {/* Collapsible Edit Profile Card */}
+      {showProfileEditor && !profileLoading && !profileError && profile && (
+        <form
+          onSubmit={saveProfile}
+          className="bg-white rounded-xl border border-[#E6E0D6] p-6 space-y-4"
+        >
+          <h2 className="font-serif text-xl text-[#182238] font-normal">
+            Edit tutor profile
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <input
+              value={profileForm.title}
+              onChange={(event) =>
+                setProfileForm({ ...profileForm, title: event.target.value })
+              }
+              maxLength={120}
+              placeholder="Tutor title"
+              className="w-full rounded-lg border border-[#DDD6CB] px-3.5 py-2 text-sm focus:outline-none focus:border-[#0A1428]"
+            />
+            <input
+              value={profileForm.location}
+              onChange={(event) =>
+                setProfileForm({ ...profileForm, location: event.target.value })
+              }
+              maxLength={120}
+              placeholder="Location"
+              className="w-full rounded-lg border border-[#DDD6CB] px-3.5 py-2 text-sm focus:outline-none focus:border-[#0A1428]"
+            />
+            <input
+              value={profileForm.subjects}
+              onChange={(event) =>
+                setProfileForm({ ...profileForm, subjects: event.target.value })
+              }
+              placeholder="Subjects, separated by commas"
+              className="sm:col-span-2 w-full rounded-lg border border-[#DDD6CB] px-3.5 py-2 text-sm focus:outline-none focus:border-[#0A1428]"
+            />
+            <textarea
+              value={profileForm.bio}
+              onChange={(event) =>
+                setProfileForm({ ...profileForm, bio: event.target.value })
+              }
+              maxLength={3000}
+              placeholder="Short introduction"
+              rows={3}
+              className="sm:col-span-2 w-full rounded-lg border border-[#DDD6CB] px-3.5 py-2 text-sm focus:outline-none focus:border-[#0A1428]"
+            />
+          </div>
+          <div className="flex items-center gap-4">
+            <button
+              type="submit"
+              disabled={isSavingProfile}
+              className="bg-[#E05A47] hover:bg-[#C94635] text-white rounded-lg px-5 py-2 text-sm font-semibold disabled:opacity-60"
+            >
+              {isSavingProfile ? 'Saving…' : 'Save profile'}
+            </button>
+            {profileSaveMessage && (
+              <p role="status" className="text-sm text-slate-600">
+                {profileSaveMessage}
+              </p>
+            )}
+          </div>
+        </form>
+      )}
 
       {/* 4 Top KPI Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -309,10 +310,8 @@ const saveProfile = async (event) => {
           <span className="text-xs text-slate-500 font-medium block">This month</span>
           <div className="text-3xl font-serif text-[#182238] my-1">
           {profileLoading || profileError || !profile
-  ? '—'
-  : currency === 'ETB'
-    ? `ETB ${profile.hourlyRateETB.toLocaleString()}`
-    : `$${profile.hourlyRateUSD}`}
+            ? '—'
+            : `${Number(profile.hourlyRateETB || 0).toLocaleString()} ETB`}
           </div>
           <span className="text-[11px] text-[#2E7D32] font-medium flex items-center gap-0.5">
           Per 60-minute lesson

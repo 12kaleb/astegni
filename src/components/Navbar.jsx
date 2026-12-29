@@ -1,152 +1,115 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Sparkles, Globe, User, Menu, X, GraduationCap, LayoutDashboard } from 'lucide-react';
+import { Menu, X, GraduationCap } from 'lucide-react';
 
 export default function Navbar({
   activeTab,
   setActiveTab,
   onOpenAuth,
   onSignOut,
-  currency,
-  setCurrency,
   user,
 }) {
-const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const isStudent = user?.role === 'student';
+
+  const navItems = user
+    ? [
+        { id: 'dashboard', label: 'Dashboard' },
+        { id: 'classroom', label: 'Classroom' },
+        ...(isStudent ? [{ id: 'tutors', label: 'Find tutors' }] : []),
+      ]
+    : [
+        { id: 'home', label: 'Home' },
+        { id: 'tutors', label: 'Tutors' },
+        { id: 'about', label: 'About' },
+      ];
+
+  const handlePricingClick = () => {
+    setActiveTab('home');
+    window.setTimeout(() => {
+      document.getElementById('pricing-section')?.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+    setMobileMenuOpen(false);
+  };
 
   return (
-    <header className="sticky top-0 z-50 bg-[#FAF7F2]/90 backdrop-blur-md border-b border-[#E8E2D8] transition-all">
-      <div className="container">
-        <div className="flex items-center justify-between h-20">
-          
-          {/* Logo Brand */}
-          <div 
-            className="flex items-center gap-3 cursor-pointer group"
-            onClick={() => setActiveTab('home')}
+    <header className="sticky top-0 z-50 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E6E0D6]">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-8 h-16">
+          {/* Zone 1: Clean single-line brand wordmark */}
+          <button
+            type="button"
+            onClick={() => setActiveTab(user ? 'dashboard' : 'home')}
+            className="flex items-center gap-2.5 text-[#0A1428] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E05A47] rounded-md"
           >
-            <div className="w-10 h-10 rounded-xl bg-[#E05A47] flex items-center justify-center text-white shadow-md shadow-[#E05A47]/30 group-hover:scale-105 transition-transform">
-              <GraduationCap className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-2xl tracking-tight text-[#0A1428]">Astegni</span>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E05A47]/10 text-[#E05A47]">አስተኚ</span>
-              </div>
-              <p className="text-[11px] font-medium text-[#64748B] -mt-1">Empower Your Learning</p>
-            </div>
-          </div>
+            <span className="w-8 h-8 rounded-lg bg-[#E05A47] flex items-center justify-center text-white">
+              <GraduationCap className="w-4.5 h-4.5" />
+            </span>
+            <span className="font-bold text-xl tracking-tight">Astegni</span>
+          </button>
 
-          {/* Desktop Navigation Links: Home, Find Tutors, About Us, Pricing */}
-          <nav className="hidden md:flex items-center gap-1 bg-[#F3ECE0] px-3 py-1.5 rounded-full border border-[#E3DACB]">
-            <button
-              onClick={() => setActiveTab('home')}
-              className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                activeTab === 'home'
-                  ? 'bg-white text-[#0A1428] shadow-sm'
-                  : 'text-[#64748B] hover:text-[#0A1428]'
-              }`}
-            >
-              Home
-            </button>
-
-            <button
-              onClick={() => setActiveTab('tutors')}
-              className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                activeTab === 'tutors'
-                  ? 'bg-white text-[#0A1428] shadow-sm'
-                  : 'text-[#64748B] hover:text-[#0A1428]'
-              }`}
-            >
-              Find Tutors
-            </button>
-
-            <button
-              onClick={() => setActiveTab('about')}
-              className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                activeTab === 'about'
-                  ? 'bg-white text-[#0A1428] shadow-sm'
-                  : 'text-[#64748B] hover:text-[#0A1428]'
-              }`}
-            >
-              About Us
-            </button>
-
-            <button
-              onClick={() => {
-                setActiveTab('home');
-                setTimeout(() => {
-                  document.getElementById('pricing-section')?.scrollIntoView({ behavior: 'smooth' });
-                }, 100);
-              }}
-              className="px-4 py-2 rounded-full text-sm font-semibold text-[#64748B] hover:text-[#0A1428] transition-all"
-            >
-              Pricing
-            </button>
+          {/* Zone 2: Public links when signed out, workspace links only when signed in */}
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium">
+            {navItems.map((item) => {
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? 'border-[#0A1428] text-[#0A1428] font-semibold'
+                      : 'border-transparent text-[#64748B] hover:text-[#0A1428]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+            {!user && (
+              <button
+                type="button"
+                onClick={handlePricingClick}
+                className="py-1 border-b-2 border-transparent text-[#64748B] hover:text-[#0A1428] transition-colors whitespace-nowrap shrink-0"
+              >
+                Pricing
+              </button>
+            )}
           </nav>
 
-          {/* Right Action Controls */}
-          <div className="hidden md:flex items-center gap-3">
-            {/* Currency Switcher ($ USD / ETB Birr) */}
-            <div className="flex items-center bg-[#F3ECE0] p-1 rounded-full border border-[#E3DACB] text-xs font-bold">
-              <button
-                onClick={() => setCurrency('ETB')}
-                className={`px-2.5 py-1 rounded-full transition-all ${
-                  currency === 'ETB' ? 'bg-[#0A1428] text-white shadow-xs' : 'text-[#64748B]'
-                }`}
-              >
-                ETB (ብር)
-              </button>
-              <button
-                onClick={() => setCurrency('USD')}
-                className={`px-2.5 py-1 rounded-full transition-all ${
-                  currency === 'USD' ? 'bg-[#0A1428] text-white shadow-xs' : 'text-[#64748B]'
-                }`}
-              >
-                $ USD
-              </button>
-            </div>
-
-            {/* Portal Dashboard Quick Access */}
-            <button
-              onClick={() => setActiveTab('dashboard')}
-              className={`px-3.5 py-2 text-xs font-bold rounded-full border transition-all flex items-center gap-1.5 ${
-                activeTab === 'dashboard'
-                  ? 'bg-[#0A1428] text-white border-[#0A1428]'
-                  : 'bg-white border-[#E8E2D8] text-[#0A1428] hover:border-[#E05A47]'
-              }`}
-            >
-              <LayoutDashboard className="w-3.5 h-3.5 text-[#E05A47]" />
-              <span>Dashboard</span>
-            </button>
-
-            {/* Auth Buttons */}
+          {/* Zone 3: Account action */}
+          <div className="hidden md:flex items-center gap-4 shrink-0">
             {user ? (
               <>
-                <span className="max-w-40 truncate text-xs font-semibold text-[#0A1428]">
+                <span className="text-sm text-[#475569] max-w-[180px] truncate">
                   {user.name}
                 </span>
                 <button
+                  type="button"
                   onClick={onSignOut}
-                  className="px-3 py-2 text-xs font-bold text-[#0A1428] hover:text-[#E05A47]"
+                  className="px-4 py-2 text-xs font-semibold rounded-lg border border-[#D8D1C6] text-[#0A1428] hover:border-[#0A1428] transition-colors whitespace-nowrap shrink-0"
                 >
-                  Sign Out
+                  Sign out
                 </button>
               </>
             ) : (
               <>
                 <button
+                  type="button"
                   onClick={() => onOpenAuth('signin')}
-                  className="px-3 py-2 text-xs font-bold text-[#0A1428] hover:text-[#E05A47] transition-colors"
+                  className="text-sm font-medium text-[#475569] hover:text-[#0A1428] transition-colors whitespace-nowrap shrink-0"
                 >
-                  Sign In
+                  Sign in
                 </button>
-
                 <button
+                  type="button"
                   onClick={() => onOpenAuth('register')}
-                  className="btn btn-primary btn-sm flex items-center gap-1.5 shadow-md text-xs py-2 px-3.5"
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0A1428] text-white hover:bg-[#1E293B] transition-colors whitespace-nowrap shrink-0"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-200" />
-                  <span>Get Started</span>
+                  Get started
                 </button>
               </>
             )}
@@ -154,49 +117,86 @@ const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
           {/* Mobile Hamburger Toggle */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-lg text-[#0A1428] hover:bg-[#F3ECE0] transition-colors"
+            type="button"
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="md:hidden p-2 rounded-lg text-[#0A1428] hover:bg-[#F1ECE3] transition-colors"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
 
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="pt-2 flex flex-col gap-2">
-          {user ? (
-            <button
-              onClick={() => {
-                onSignOut();
-                setMobileMenuOpen(false);
-              }}
-              className="w-full py-2.5 rounded-xl font-bold border border-[#CBD5E1] text-[#0A1428]"
-            >
-              Sign Out
-            </button>
-          ) : (
-            <>
+          <div className="md:hidden pb-4 pt-2 border-t border-[#E6E0D6] flex flex-col gap-1">
+            {navItems.map((item) => (
               <button
+                key={item.id}
+                type="button"
                 onClick={() => {
-                  onOpenAuth('signin');
+                  setActiveTab(item.id);
                   setMobileMenuOpen(false);
                 }}
-                className="w-full py-2.5 rounded-xl font-bold border border-[#CBD5E1] text-[#0A1428]"
+                className={`w-full py-2.5 px-3 rounded-lg text-left text-sm font-medium ${
+                  activeTab === item.id
+                    ? 'bg-[#F1ECE3] text-[#0A1428] font-semibold'
+                    : 'text-[#475569] hover:bg-[#F4F0E8]'
+                }`}
               >
-                Sign In
+                {item.label}
               </button>
+            ))}
+            {!user && (
               <button
-                onClick={() => {
-                  onOpenAuth('register');
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full btn btn-primary py-3 rounded-xl font-bold"
+                type="button"
+                onClick={handlePricingClick}
+                className="w-full py-2.5 px-3 rounded-lg text-left text-sm font-medium text-[#475569] hover:bg-[#F4F0E8]"
               >
-                Get Started Free
+                Pricing
               </button>
-            </>
-          )}
-        </div>
+            )}
+
+            <div className="pt-3 mt-2 border-t border-[#E6E0D6] flex flex-col gap-2">
+              {user ? (
+                <>
+                  <p className="px-3 text-xs text-[#64748B] truncate">{user.name}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSignOut();
+                      setMobileMenuOpen(false);
+                    }}
+                    className="w-full py-2.5 rounded-lg text-sm font-semibold border border-[#D8D1C6] text-[#0A1428]"
+                  >
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onOpenAuth('signin');
+                      setMobileMenuOpen(false);
+                    }}
+                    className="w-full py-2.5 rounded-lg text-sm font-semibold border border-[#D8D1C6] text-[#0A1428]"
+                  >
+                    Sign in
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onOpenAuth('register');
+                      setMobileMenuOpen(false);
+                    }}
+                    className="w-full py-2.5 rounded-lg text-sm font-semibold bg-[#0A1428] text-white"
+                  >
+                    Get started
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
         )}
       </div>
     </header>

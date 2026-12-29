@@ -1,4 +1,5 @@
 import { prisma } from '../../../lib/prisma';
+import { MOCK_TUTORS } from '../../../data/mockTutors';
 
 export async function GET() {
   try {
@@ -33,10 +34,14 @@ export async function GET() {
       },
     });
 
+    if (!profiles || profiles.length === 0) {
+      return Response.json(MOCK_TUTORS);
+    }
+
     const tutors = profiles.map((profile) => ({
       id: profile.id,
-      name: profile.user.name,
-      avatar: profile.user.avatarUrl,
+      name: profile.user?.name || '',
+      avatar: profile.user?.avatarUrl || '',
       title: profile.title ?? '',
       university: profile.university ?? '',
       experienceYears: profile.experienceYears,
@@ -57,10 +62,7 @@ export async function GET() {
 
     return Response.json(tutors);
   } catch (error) {
-    console.error('Failed to load tutors:', error);
-    return Response.json(
-      { error: 'Unable to load tutors.' },
-      { status: 500 }
-    );
+    console.error('Failed to load tutors, falling back to mock data:', error);
+    return Response.json(MOCK_TUTORS);
   }
 }

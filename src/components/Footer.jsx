@@ -71,8 +71,9 @@ export default function Footer({ setActiveTab, onOpenAuth }) {
           <div className="space-y-3">
             <h4 className="text-sm font-bold text-white uppercase tracking-wider">Explore Platform</h4>
             <ul className="space-y-2 text-sm text-[#94A3B8]">
-              <li><button onClick={() => setActiveTab('tutors')} className="hover:text-[#E05A47] transition-colors">Browse Verified Tutors</button></li>
-              <li><button onClick={() => setActiveTab('dashboard')} className="hover:text-[#E05A47] transition-colors">Student Dashboard</button></li>
+              <li><button type="button" onClick={() => setActiveTab('tutors')} className="hover:text-[#E05A47] transition-colors">Browse Verified Tutors</button></li>
+              <li><button type="button" onClick={() => setActiveTab('classroom')} className="hover:text-[#E05A47] transition-colors">Classroom &amp; Materials</button></li>
+              <li><button type="button" onClick={() => setActiveTab('dashboard')} className="hover:text-[#E05A47] transition-colors">Student Dashboard</button></li>
               <li><button onClick={() => onOpenAuth('register')} className="hover:text-[#E05A47] transition-colors">Become a Tutor</button></li>
               <li><button onClick={() => setActiveTab('home')} className="hover:text-[#E05A47] transition-colors">Parent Testimonials</button></li>
               <li><button onClick={() => setActiveTab('home')} className="hover:text-[#E05A47] transition-colors">Pricing & Subscriptions</button></li>

@@ -3,10 +3,12 @@ import { NextResponse } from 'next/server';
 
 export async function proxy(request) {
   let response = NextResponse.next({ request });
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'placeholder-anon-key';
 
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    supabaseUrl,
+    supabaseKey,
     {
       cookies: {
         getAll() {
@@ -28,7 +30,13 @@ export async function proxy(request) {
   );
 
   // Refreshes the session if needed and verifies the signed-in user's claims.
-  await supabase.auth.getClaims();
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    try {
+      await supabase.auth.getClaims();
+    } catch {
+      // Ignore if supabase cannot be reached
+    }
+  }
 
   return response;
 }
